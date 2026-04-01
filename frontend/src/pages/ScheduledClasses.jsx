@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { bookingAPI } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import './ScheduledClasses.css';
@@ -7,6 +8,7 @@ import './ScheduledClasses.css';
 const ScheduledClasses = () => {
   const navigate = useNavigate();
   const { logout } = useAuth();
+  const user = useSelector(state => state.user.data);
   const [bookedSlots, setBookedSlots] = useState([]);
   const [loading, setLoading] = useState(true);
   const [groupedSlots, setGroupedSlots] = useState({});
@@ -93,7 +95,7 @@ const ScheduledClasses = () => {
             Add New Slot
           </button>
           <button onClick={handleLogout} className="logout-button">
-            Logout
+            Logout {user?.firstName} {user?.lastName}
           </button>
         </div>
       </div>

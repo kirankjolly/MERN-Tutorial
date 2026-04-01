@@ -75,34 +75,30 @@ const SelectSlots = () => {
     setSelectedSlots([]);
   };
 
+  const toLocalDateStr = (d) => {
+    const date = new Date(d);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  };
+
   const isSlotBooked = (date) => {
-    const dateStr = new Date(date).toISOString().split('T')[0];
-    return bookedSlots.some(slot => {
-      const slotDateStr = new Date(slot.date).toISOString().split('T')[0];
-      return slotDateStr === dateStr;
-    });
+    const dateStr = toLocalDateStr(date);
+    return bookedSlots.some(slot => toLocalDateStr(slot.date) === dateStr);
   };
 
   const isSlotSelected = (date) => {
-    const dateStr = new Date(date).toISOString().split('T')[0];
-    return selectedSlots.some(slot => {
-      const slotDateStr = new Date(slot.date).toISOString().split('T')[0];
-      return slotDateStr === dateStr;
-    });
+    const dateStr = toLocalDateStr(date);
+    return selectedSlots.some(slot => toLocalDateStr(slot.date) === dateStr);
   };
 
   const toggleSlot = (slot) => {
-    const dateStr = new Date(slot.date).toISOString().split('T')[0];
+    const dateStr = toLocalDateStr(slot.date);
 
     if (isSlotBooked(slot.date)) {
       return; // Can't select already booked slots
     }
 
     if (isSlotSelected(slot.date)) {
-      setSelectedSlots(selectedSlots.filter(s => {
-        const sDateStr = new Date(s.date).toISOString().split('T')[0];
-        return sDateStr !== dateStr;
-      }));
+      setSelectedSlots(selectedSlots.filter(s => toLocalDateStr(s.date) !== dateStr));
     } else {
       setSelectedSlots([...selectedSlots, slot]);
     }
@@ -129,11 +125,8 @@ const SelectSlots = () => {
   };
 
   const deleteFromModal = (date) => {
-    const dateStr = new Date(date).toISOString().split('T')[0];
-    const updated = tempSelectedSlots.filter(slot => {
-      const sDateStr = new Date(slot.date).toISOString().split('T')[0];
-      return sDateStr !== dateStr;
-    });
+    const dateStr = toLocalDateStr(date);
+    const updated = tempSelectedSlots.filter(slot => toLocalDateStr(slot.date) !== dateStr);
     setTempSelectedSlots(updated);
     setSelectedSlots(updated);
   };
@@ -157,12 +150,9 @@ const SelectSlots = () => {
     // Days of the month
     for (let day = 1; day <= daysInMonth; day++) {
       const date = new Date(year, month, day);
-      const dateStr = date.toISOString().split('T')[0];
+      const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
-      const slot = availableSlots.find(s => {
-        const slotDateStr = new Date(s.date).toISOString().split('T')[0];
-        return slotDateStr === dateStr;
-      });
+      const slot = availableSlots.find(s => toLocalDateStr(s.date) === dateStr);
 
       const isBooked = isSlotBooked(date);
       const isSelected = isSlotSelected(date);

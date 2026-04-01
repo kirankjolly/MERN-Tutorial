@@ -1,5 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import { useDispatch } from 'react-redux';
 import { authAPI } from '../utils/api';
+import { setUser, clearUser } from '../store/userSlice';
 
 const AuthContext = createContext();
 
@@ -12,7 +14,8 @@ export const useAuth = () => {
 };
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
+  const dispatch = useDispatch();
+  const [user, setUserState] = useState(null);
   const [token, setToken] = useState(localStorage.getItem('token'));
   const [loading, setLoading] = useState(true);
 
@@ -25,14 +28,16 @@ export const AuthProvider = ({ children }) => {
     authAPI.getMe()
       .then((res) => {
         setToken(storedToken);
-        setUser(res.data.user);
+        setUserState(res.data.user);
+        dispatch(setUser(res.data.user));
       })
       .catch(() => {
         localStorage.removeItem('token');
         localStorage.removeItem('refreshToken');
         localStorage.removeItem('user');
         setToken(null);
-        setUser(null);
+        setUserState(null);
+        dispatch(clearUser());
       })
       .finally(() => setLoading(false));
   }, []);
@@ -47,7 +52,8 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('user', JSON.stringify(user));
 
       setToken(token);
-      setUser(user);
+      setUserState(user);
+      dispatch(setUser(user));
 
       return { success: true, hasBookings };
     } catch (error) {
@@ -68,7 +74,8 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('user', JSON.stringify(user));
 
       setToken(token);
-      setUser(user);
+      setUserState(user);
+      dispatch(setUser(user));
 
       return { success: true, hasBookings };
     } catch (error) {
@@ -90,7 +97,8 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('refreshToken');
     localStorage.removeItem('user');
     setToken(null);
-    setUser(null);
+    setUserState(null);
+    dispatch(clearUser());
   };
 
   const value = {
